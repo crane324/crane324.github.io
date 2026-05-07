@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>策划案辅导搭建及润色建议 - LENSFLOW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --page-bg-1: #eef3f7;
+            --page-bg-2: #e6edf3;
+            --page-bg-3: #dde6ee;
+            --surface-card: rgba(243, 248, 252, 0.9);
+            --surface-soft: rgba(234, 241, 247, 0.84);
+            --line: rgba(128, 146, 168, 0.18);
+        }
+
+        body {
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(185, 205, 223, 0.24), transparent 28%),
+                radial-gradient(circle at top right, rgba(160, 182, 204, 0.2), transparent 30%),
+                linear-gradient(180deg, var(--page-bg-1) 0%, var(--page-bg-2) 55%, var(--page-bg-3) 100%);
+            color: #0f172a;
+        }
+
+        nav {
+            background: rgba(239, 245, 249, 0.82) !important;
+            border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+            backdrop-filter: blur(18px);
+        }
+
+        .page-glow::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(181, 201, 219, 0.16), transparent 26%),
+                radial-gradient(circle at 84% 10%, rgba(158, 179, 201, 0.18), transparent 24%),
+                linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+            z-index: -2;
+        }
+
+        .soft-card {
+            background: linear-gradient(180deg, rgba(245, 249, 252, 0.84) 0%, rgba(232, 240, 246, 0.94) 100%);
+            border: 1px solid var(--line);
+            box-shadow: 0 26px 64px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(16px);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        .input-field,
+        .select-field,
+        .textarea-field {
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid #d8e2ec;
+            background: rgba(247, 250, 253, 0.96);
+            padding: 0.9rem 1rem;
+            font-size: 0.95rem;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-field:focus,
+        .select-field:focus,
+        .textarea-field:focus {
+            border-color: #7c93ad;
+            box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.18);
+        }
+
+        .textarea-field {
+            min-height: 118px;
+            resize: vertical;
+        }
+
+        body .bg-white {
+            background-color: rgba(245, 249, 252, 0.92) !important;
+        }
+
+        body .bg-slate-50 {
+            background-color: rgba(235, 242, 248, 0.84) !important;
+        }
+
+        body .bg-slate-100 {
+            background-color: rgba(224, 233, 242, 0.9) !important;
+        }
+
+        body .bg-slate-900 {
+            background: linear-gradient(135deg, #415364, #243241) !important;
+        }
+    </style>
+</head>
+<body class="page-glow">
+    <nav class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-6">
+            <div class="flex items-center gap-3">
+                <a href="../index.html" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.26em] text-slate-400">Module 02</p>
+                    <h1 class="text-lg font-semibold text-slate-900">策划案辅导搭建及润色建议</h1>
+                </div>
+            </div>
+            <div class="hidden items-center gap-6 text-sm text-slate-600 md:flex">
+                <a href="../index.html" class="transition hover:text-slate-900">首页</a>
+                <a href="storage-retouch.html" class="transition hover:text-slate-900">修图指导</a>
+                <a href="inspiration-cases.html" class="transition hover:text-slate-900">案例推荐</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="px-4 py-10 md:px-6 md:py-12">
+        <div class="mx-auto max-w-7xl space-y-8">
+            <section class="soft-card reveal rounded-[36px] p-8 md:p-10">
+                <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                    <div>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-slate-600">
+                            Planning Assistant
+                        </span>
+                        <h2 class="mt-5 text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
+                            从模糊需求开始，
+                            <span class="text-slate-500">快速搭出一份能执行、也能拿去沟通的拍摄策划案</span>
+                        </h2>
+                        <p class="mt-5 max-w-2xl text-base leading-8 text-slate-600">
+                            这部分适合解决“知道大概要拍什么，但提案结构、镜头安排、道具清单和客户表达还不完整”的问题。预览版重点展示：输入维度、结构化输出、润色前后对比、版本历史。
+                        </p>
+                        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">当前项目</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">咖啡馆商业拍摄</p>
+                            </div>
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">提案版本</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">V3</p>
+                            </div>
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">输出类型</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">镜头脚本 + 道具清单</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-[32px] border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">提案摘要预览</p>
+                                <p class="mt-1 text-sm text-slate-500">品牌安静、自然、生活方式感</p>
+                            </div>
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">建议已生成</span>
+                        </div>
+                        <div class="mt-5 space-y-4">
+                            <div class="rounded-3xl bg-slate-50 p-4">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">主题定位</p>
+                                <p class="mt-2 text-sm font-medium text-slate-900">晨间自然光下的轻松停留感</p>
+                            </div>
+                            <div class="rounded-3xl bg-slate-50 p-4">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">镜头方向</p>
+                                <p class="mt-2 text-sm font-medium text-slate-900">环境建立镜头 + 手部特写 + 品牌露出细节</p>
+                            </div>
+                            <div class="rounded-3xl bg-slate-50 p-4">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">执行提醒</p>
+                                <p class="mt-2 text-sm font-medium text-slate-900">优先确定桌面道具和饮品摆位，避免现场临时拼凑</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid gap-8 lg:grid-cols-[0.94fr_1.06fr]">
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Input</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">策划输入区</h3>
+                        </div>
+                        <i class="fa fa-pencil-square-o text-2xl text-slate-500"></i>
+                    </div>
+                    <div class="mt-6 space-y-4">
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">项目类型</label>
+                            <input class="input-field" id="plan-project-type" type="text" value="咖啡馆品牌商业拍摄" placeholder="例如：婚礼晨拍 / 护肤品静物 / 校园人像">
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">客户需求</label>
+                            <textarea class="textarea-field" id="plan-client-need" placeholder="例如：自然、安静、有品牌感，不要太营销化。">自然、安静、有品牌感，不要太营销化。</textarea>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="mb-2 block text-sm text-slate-500">预算级别</label>
+                                <input class="input-field" id="plan-budget" type="text" value="8K" placeholder="例如：5K / 8K / 20K+">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm text-slate-500">场地条件</label>
+                                <input class="input-field" id="plan-location" type="text" value="店内实景 + 自然光" placeholder="例如：影棚 / 户外 / 店内实景">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm text-slate-500">参考风格</label>
+                                <input class="input-field" id="plan-style" type="text" value="生活方式、清爽留白" placeholder="例如：生活方式 / 韩系 / 胶片感">
+                            </div>
+                            <div>
+                                <label class="mb-2 block text-sm text-slate-500">交付目标</label>
+                                <input class="input-field" id="plan-delivery" type="text" value="海报、社媒、菜单配图" placeholder="例如：客户提案 / 社媒图 / 海报图">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">补充说明</label>
+                            <textarea class="textarea-field" id="plan-brief" placeholder="例如：希望拍出晨间自然光、品牌松弛感，兼顾人物互动和产品细节。">希望拍出晨间自然光、品牌松弛感，兼顾人物互动和产品细节。</textarea>
+                        </div>
+                    </div>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <button id="plan-generate-button" class="rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-700">生成策划预览</button>
+                        <button type="button" class="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">保存为新版本</button>
+                    </div>
+                </div>
+
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Output</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">结构化输出区</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button class="tab-btn active rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-tab="outline">提案骨架</button>
+                            <button class="tab-btn rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-tab="shots">镜头脚本</button>
+                            <button class="tab-btn rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-tab="props">道具清单</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 space-y-4">
+                        <div class="tab-panel" data-panel="outline">
+                            <div class="grid gap-4 md:grid-cols-2">
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">提案结构</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>1. 项目目标与品牌氛围</li>
+                                        <li>2. 目标受众与使用场景</li>
+                                        <li>3. 画面关键词与镜头节奏</li>
+                                        <li>4. 执行清单与交付拆分</li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">系统建议摘要</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>将“温暖”替换成更具体的“晨间自然光的松弛感”。</li>
+                                        <li>补足人物与产品关系，不要只写静物画面。</li>
+                                        <li>提前在提案里标明竖版/横版交付比例。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel hidden" data-panel="shots">
+                            <div class="grid gap-4 md:grid-cols-2">
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">镜头脚本</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>开场环境镜头：门头、光线、空间留白。</li>
+                                        <li>人物互动镜头：取餐、落座、低头喝第一口。</li>
+                                        <li>产品特写镜头：饮品表面、包装、手部动作。</li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">构图建议</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>人物镜头建议多用半身和肩部以上中近景。</li>
+                                        <li>静物镜头留出品牌文案落版空间。</li>
+                                        <li>同组图里保持水平线和留白方向一致。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tab-panel hidden" data-panel="props">
+                            <div class="grid gap-4 md:grid-cols-2">
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">道具建议</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>浅灰餐盘、亚麻餐布、低饱和杂志、透明玻璃杯。</li>
+                                        <li>避免颜色过跳的甜点包装，保持整体安静感。</li>
+                                        <li>桌面摆位优先纵深，不要堆在同一平面。</li>
+                                    </ul>
+                                </div>
+                                <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                    <p class="text-sm font-medium text-slate-900">执行提醒</p>
+                                    <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                        <li>提前确认店内光线最好的时段。</li>
+                                        <li>准备两套杯型，避免单一画面重复。</li>
+                                        <li>把品牌元素放进真实使用情境，不要生硬特写。</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid gap-8 lg:grid-cols-[1fr_1fr]">
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Polish</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">润色建议区</h3>
+                        </div>
+                        <i class="fa fa-magic text-2xl text-slate-500"></i>
+                    </div>
+                    <div class="mt-6 grid gap-4 md:grid-cols-2">
+                        <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
+                            <p class="text-xs uppercase tracking-[0.2em] text-slate-400">润色前</p>
+                            <p class="mt-4 text-sm leading-7 text-slate-600">拍摄会围绕咖啡和店内环境进行，希望比较舒服自然，看起来有生活感，也能体现品牌。</p>
+                        </div>
+                        <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                            <p class="text-xs uppercase tracking-[0.2em] text-slate-400">润色后</p>
+                            <p class="mt-4 text-sm leading-7 text-slate-600">本次拍摄将围绕“晨间自然光下的轻松停留感”展开，通过人物与咖啡的真实互动、空间留白和品牌细节露出，建立安静、有质感的生活方式画面。</p>
+                        </div>
+                    </div>
+                    <div class="mt-5 rounded-3xl bg-white p-5 text-sm leading-7 text-slate-600">
+                        第一版重点不是写很多字，而是让你看到平台未来如何把原本模糊的口语化表达整理成更适合和客户沟通的提案语言。
+                    </div>
+                </div>
+
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">History</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">最近策划记录</h3>
+                        </div>
+                        <span class="rounded-full bg-slate-100 px-4 py-2 text-xs font-medium text-slate-600">自动保留版本差异</span>
+                    </div>
+                    <div class="mt-6 space-y-4">
+                        <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                            <p class="text-sm font-semibold text-slate-900">咖啡馆品牌拍摄</p>
+                            <p class="mt-2 text-sm text-slate-500">第 3 版 · 已补充镜头脚本和道具建议</p>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">生活方式</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">自然光</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">品牌感</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                            <p class="text-sm font-semibold text-slate-900">婚礼晨间跟拍提案</p>
+                            <p class="mt-2 text-sm text-slate-500">第 2 版 · 已调整流程节奏和情绪点</p>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">纪实</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">情绪镜头</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">流程梳理</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                            <p class="text-sm font-semibold text-slate-900">护肤品静物脚本</p>
+                            <p class="mt-2 text-sm text-slate-500">第 1 版 · 已生成人物/产品双线镜头安排</p>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">产品露出</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">画面留白</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">竖版优先</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.14 });
+
+        document.querySelectorAll('.reveal').forEach(function (element) {
+            observer.observe(element);
+        });
+
+        var buttons = document.querySelectorAll('.tab-btn');
+        var panels = document.querySelectorAll('.tab-panel');
+        var planGenerateButton = document.getElementById('plan-generate-button');
+        var planProjectType = document.getElementById('plan-project-type');
+        var planClientNeed = document.getElementById('plan-client-need');
+        var planBudget = document.getElementById('plan-budget');
+        var planLocation = document.getElementById('plan-location');
+        var planStyle = document.getElementById('plan-style');
+        var planDelivery = document.getElementById('plan-delivery');
+        var planBrief = document.getElementById('plan-brief');
+        var planSummaryTheme = document.querySelectorAll('.rounded-[32px] .rounded-3xl .mt-2')[0];
+        var outlineLists = document.querySelectorAll('[data-panel="outline"] .rounded-[28px] ul');
+
+        planGenerateButton.addEventListener('click', function () {
+            planSummaryTheme.textContent = planBrief.value || '请补充主题与氛围。';
+            outlineLists[0].innerHTML =
+                '<li>1. 项目类型：' + (planProjectType.value || '未填写') + '</li>' +
+                '<li>2. 客户需求：' + (planClientNeed.value || '未填写') + '</li>' +
+                '<li>3. 场地与预算：' + (planLocation.value || '未填写') + ' / ' + (planBudget.value || '未填写') + '</li>' +
+                '<li>4. 交付目标：' + (planDelivery.value || '未填写') + '</li>';
+            outlineLists[1].innerHTML =
+                '<li>将风格“' + (planStyle.value || '未填写') + '”拆成可执行镜头语言。</li>' +
+                '<li>围绕“' + (planClientNeed.value || '未填写') + '”增加更明确的品牌表达。</li>' +
+                '<li>补充说明：' + (planBrief.value || '暂无补充说明') + '</li>';
+        });
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var tab = this.getAttribute('data-tab');
+
+                buttons.forEach(function (item) {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+
+                panels.forEach(function (panel) {
+                    if (panel.getAttribute('data-panel') === tab) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

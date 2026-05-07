@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成片存储及修图指导 - LENSFLOW</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <style>
+        :root {
+            --page-bg-1: #eef3f7;
+            --page-bg-2: #e6edf3;
+            --page-bg-3: #dde6ee;
+            --surface-card: rgba(243, 248, 252, 0.9);
+            --surface-soft: rgba(234, 241, 247, 0.84);
+            --line: rgba(128, 146, 168, 0.18);
+        }
+
+        body {
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(185, 205, 223, 0.24), transparent 28%),
+                radial-gradient(circle at top right, rgba(160, 182, 204, 0.2), transparent 30%),
+                linear-gradient(180deg, var(--page-bg-1) 0%, var(--page-bg-2) 55%, var(--page-bg-3) 100%);
+            color: #0f172a;
+        }
+
+        nav {
+            background: rgba(239, 245, 249, 0.82) !important;
+            border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+            backdrop-filter: blur(18px);
+        }
+
+        .page-glow::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(181, 201, 219, 0.16), transparent 26%),
+                radial-gradient(circle at 84% 10%, rgba(158, 179, 201, 0.18), transparent 24%),
+                linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+            z-index: -2;
+        }
+
+        .soft-card {
+            background: linear-gradient(180deg, rgba(245, 249, 252, 0.84) 0%, rgba(232, 240, 246, 0.94) 100%);
+            border: 1px solid var(--line);
+            box-shadow: 0 26px 64px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(16px);
+        }
+
+        .photo-tile {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #cfdbe7 0%, #eaf1f7 54%, #d5e2ec 100%);
+        }
+
+        .photo-tile::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.46), transparent 55%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.55s ease, transform 0.55s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+
+        .option-btn.active {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+        }
+
+        .drop-zone.dragover {
+            border-color: #7c93ad;
+            background: rgba(234, 241, 247, 0.95);
+        }
+
+        .input-field,
+        .select-field,
+        .textarea-field {
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid #d8e2ec;
+            background: rgba(247, 250, 253, 0.96);
+            padding: 0.9rem 1rem;
+            font-size: 0.95rem;
+            color: #0f172a;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .input-field:focus,
+        .select-field:focus,
+        .textarea-field:focus {
+            border-color: #7c93ad;
+            box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.18);
+        }
+
+        .textarea-field {
+            min-height: 118px;
+            resize: vertical;
+        }
+
+        body .bg-white {
+            background-color: rgba(245, 249, 252, 0.92) !important;
+        }
+
+        body .bg-slate-50 {
+            background-color: rgba(235, 242, 248, 0.84) !important;
+        }
+
+        body .bg-slate-100 {
+            background-color: rgba(224, 233, 242, 0.9) !important;
+        }
+
+        body .bg-slate-900 {
+            background: linear-gradient(135deg, #415364, #243241) !important;
+        }
+    </style>
+</head>
+<body class="page-glow">
+    <nav class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-6">
+            <div class="flex items-center gap-3">
+                <a href="../index.html" class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                    <i class="fa fa-arrow-left"></i>
+                </a>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.26em] text-slate-400">Module 01</p>
+                    <h1 class="text-lg font-semibold text-slate-900">成片存储及修图指导</h1>
+                </div>
+            </div>
+            <div class="hidden items-center gap-6 text-sm text-slate-600 md:flex">
+                <a href="../index.html" class="transition hover:text-slate-900">首页</a>
+                <a href="planning-assistant.html" class="transition hover:text-slate-900">策划案辅导</a>
+                <a href="inspiration-cases.html" class="transition hover:text-slate-900">案例推荐</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="px-4 py-10 md:px-6 md:py-12">
+        <div class="mx-auto max-w-7xl space-y-8">
+            <section class="soft-card reveal overflow-hidden rounded-[36px] p-8 md:p-10">
+                <div class="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                    <div>
+                        <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-slate-600">
+                            RAW / JPG Workspace
+                        </span>
+                        <h2 class="mt-5 text-4xl font-semibold leading-tight text-slate-950 md:text-5xl">
+                            先把照片收进同一个工作台，
+                            <span class="text-slate-500">再给出更像专业修图师的判断</span>
+                        </h2>
+                        <p class="mt-5 max-w-2xl text-base leading-8 text-slate-600">
+                            这个页面重点表现三件事：一是素材导入和批次整理，二是系统根据题材给出更具体的修图方向，三是每次分析都能留在历史记录里，方便之后回看和复盘。
+                        </p>
+                        <div class="mt-8 grid gap-4 sm:grid-cols-3">
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">支持格式</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">RAW / JPG</p>
+                            </div>
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">当前批次</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">92 张</p>
+                            </div>
+                            <div class="rounded-3xl border border-slate-200 bg-white p-5">
+                                <p class="text-sm text-slate-500">历史分析</p>
+                                <p class="mt-3 text-2xl font-semibold text-slate-900">16 次</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="rounded-[32px] border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                            <div>
+                                <p class="text-sm font-medium text-slate-900">当前预览任务</p>
+                                <p class="mt-1 text-sm text-slate-500">室内人像棚拍 / 二次筛片中</p>
+                            </div>
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">自动分析中</span>
+                        </div>
+                        <div class="mt-5 grid grid-cols-3 gap-3">
+                            <div class="photo-tile aspect-[3/4]"></div>
+                            <div class="photo-tile aspect-[3/4] bg-gradient-to-br from-slate-200 via-slate-50 to-slate-100"></div>
+                            <div class="photo-tile aspect-[3/4] bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200"></div>
+                        </div>
+                        <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">识别题材</p>
+                                <p class="mt-2 text-sm font-medium text-slate-900">人像 / 通透自然风</p>
+                            </div>
+                            <div class="rounded-2xl bg-slate-50 p-4">
+                                <p class="text-xs uppercase tracking-[0.2em] text-slate-400">建议方向</p>
+                                <p class="mt-2 text-sm font-medium text-slate-900">压高光、稳肤色、减背景杂色</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Upload</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">上传与分组区</h3>
+                        </div>
+                        <i class="fa fa-cloud-upload text-2xl text-slate-500"></i>
+                    </div>
+                    <label for="photo-upload" id="photo-drop-zone" class="drop-zone mt-6 block cursor-pointer rounded-[28px] border border-dashed border-slate-300 bg-slate-50 p-8 text-center transition">
+                        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-white text-slate-700 shadow-sm">
+                            <i class="fa fa-plus text-2xl"></i>
+                        </div>
+                        <h4 class="mt-5 text-lg font-semibold text-slate-900">拖拽照片到这里，或点击导入</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-500">这里可以做真实的前端上传入口。静态 HTML 也能选择本地文件，只是当前不会真的上传到服务器。</p>
+                        <input id="photo-upload" type="file" accept=".jpg,.jpeg,.png,.raw,.cr2,.nef,.arw,image/*" class="hidden" multiple>
+                    </label>
+                    <div class="mt-4 hidden rounded-3xl border border-slate-200 bg-white p-4" id="photo-upload-feedback">
+                        <p class="text-sm font-medium text-slate-900">已选择文件</p>
+                        <p class="mt-2 text-sm text-slate-500" id="photo-upload-text">还没有选择照片</p>
+                    </div>
+                    <div class="mt-6 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">拍摄类型</label>
+                            <select class="select-field" id="shoot-type">
+                                <option>人像棚拍</option>
+                                <option>婚礼纪实</option>
+                                <option>商业静物</option>
+                                <option>活动跟拍</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">期望风格</label>
+                            <select class="select-field" id="shoot-style">
+                                <option>清透自然 / 高级灰</option>
+                                <option>轻胶片 / 安静氛围</option>
+                                <option>商业冷灰 / 干净克制</option>
+                                <option>暖调纪实 / 情绪感</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">使用场景</label>
+                            <input class="input-field" id="usage-scene" type="text" value="客户样片 / 社媒展示" placeholder="例如：客户样片 / 婚礼交付 / 朋友圈宣传">
+                        </div>
+                        <div>
+                            <label class="mb-2 block text-sm text-slate-500">存储备注</label>
+                            <input class="input-field" id="storage-note" type="text" value="原片、精选片、修图中分层整理" placeholder="例如：原片、精选片、修图中分组">
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="mb-2 block text-sm text-slate-500">补充需求</label>
+                        <textarea class="textarea-field" id="retouch-brief" placeholder="例如：希望肤色更通透，背景杂色降低，适合小红书展示。">希望肤色更通透，背景杂色降低，保住面部高光层次。</textarea>
+                    </div>
+                    <div class="mt-5 flex flex-wrap gap-3">
+                        <button id="retouch-preview-button" class="rounded-full bg-slate-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-700">生成预览建议</button>
+                        <button type="button" class="rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">保存到历史记录</button>
+                    </div>
+                </div>
+
+                <div class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Library</p>
+                            <h3 class="mt-2 text-2xl font-semibold text-slate-950">素材浏览区</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="rounded-full bg-slate-100 px-3 py-2 text-slate-600">全部 92</span>
+                            <span class="rounded-full bg-slate-100 px-3 py-2 text-slate-600">精选 18</span>
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-2 text-slate-600">待修 11</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <article class="rounded-[24px] border border-slate-200 bg-white p-3">
+                            <div class="photo-tile aspect-[4/5]"></div>
+                            <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                                <span>portrait_021.raw</span>
+                                <span>精选</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[24px] border border-slate-200 bg-white p-3">
+                            <div class="photo-tile aspect-[4/5] bg-gradient-to-br from-slate-200 via-white to-slate-100"></div>
+                            <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                                <span>portrait_033.jpg</span>
+                                <span>待修</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[24px] border border-slate-200 bg-white p-3">
+                            <div class="photo-tile aspect-[4/5] bg-gradient-to-br from-slate-100 via-slate-50 to-slate-200"></div>
+                            <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+                                <span>portrait_040.raw</span>
+                                <span>精选</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </section>
+
+            <section class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Retouch Guidance</p>
+                        <h3 class="mt-2 text-2xl font-semibold text-slate-950">修图建议区</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="option-btn active rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-mode="portrait">通透人像</button>
+                        <button class="option-btn rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-mode="commercial">商业静物</button>
+                        <button class="option-btn rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700" data-mode="wedding">婚礼纪实</button>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]" id="guide-panels">
+                    <div class="guide-panel" data-panel="portrait">
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">系统建议摘要</p>
+                                <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>高光压低 10%-15%，保住额头和鼻梁层次。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>橙色明度轻提，让肤色更通透但不泛白。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>绿色饱和度略降，背景更安静，不抢主体。</li>
+                                </ul>
+                            </div>
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">建议参数方向</p>
+                                <div class="mt-4 space-y-4 text-sm text-slate-600">
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>HSL / 绿色饱和</span><span>-8</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-2/5 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>曲线 / 中间调</span><span>+6</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-3/5 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>色温 / 微冷</span><span>-3</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-1/2 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-panel hidden" data-panel="commercial">
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">系统建议摘要</p>
+                                <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-800"></i>压低整体对比，给品牌主体留出更稳的质感空间。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-800"></i>阴影略提，避免产品边缘死黑。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-800"></i>背景偏蓝灰能让白色包装更干净。</li>
+                                </ul>
+                            </div>
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">建议参数方向</p>
+                                <div class="mt-4 space-y-4 text-sm text-slate-600">
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>阴影</span><span>+12</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-4/5 rounded-full bg-slate-800"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>对比度</span><span>-5</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-2/5 rounded-full bg-slate-800"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>色调</span><span>冷灰</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-3/5 rounded-full bg-slate-800"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="guide-panel hidden" data-panel="wedding">
+                        <div class="grid gap-4 md:grid-cols-2">
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">系统建议摘要</p>
+                                <ul class="mt-4 space-y-3 text-sm leading-7 text-slate-600">
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>保留高光边缘，逆光仪式感更强，不建议过度拉回。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>肤色偏暖半格，更接近日落和现场情绪。</li>
+                                    <li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>黑位不要压太死，衣料细节会更耐看。</li>
+                                </ul>
+                            </div>
+                            <div class="rounded-[28px] border border-slate-200 bg-white p-5">
+                                <p class="text-sm font-medium text-slate-900">建议参数方向</p>
+                                <div class="mt-4 space-y-4 text-sm text-slate-600">
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>色温</span><span>+4</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-3/5 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>黑位</span><span>-2</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-2/5 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                    <div>
+                                        <div class="mb-2 flex items-center justify-between"><span>高光保留</span><span>强</span></div>
+                                        <div class="h-2 rounded-full bg-slate-100"><div class="h-2 w-4/5 rounded-full bg-slate-500"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded-[28px] border border-slate-200 bg-slate-50 p-6">
+                        <p class="text-sm font-medium text-slate-900">前后对比示意</p>
+                        <div class="mt-5 grid gap-4 md:grid-cols-2">
+                            <div>
+                                <p class="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">Before</p>
+                                <div class="photo-tile aspect-[4/5]"></div>
+                            </div>
+                            <div>
+                                <p class="mb-2 text-xs uppercase tracking-[0.2em] text-slate-400">After Direction</p>
+                                <div class="photo-tile aspect-[4/5] bg-gradient-to-br from-slate-100 via-white to-slate-200"></div>
+                            </div>
+                        </div>
+                        <div class="mt-5 rounded-3xl bg-white p-5 text-sm leading-7 text-slate-600">
+                            这一块先不做真实图片处理，而是用静态对比框说明：平台未来会给出“建议后的效果方向”，帮助用户更快判断要往哪种调性修。
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="soft-card reveal rounded-[32px] p-7 md:p-8">
+                <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">History</p>
+                        <h3 class="mt-2 text-2xl font-semibold text-slate-950">最近分析记录</h3>
+                    </div>
+                    <span class="rounded-full bg-slate-100 px-4 py-2 text-xs font-medium text-slate-600">自动按批次保存</span>
+                </div>
+                <div class="mt-6 grid gap-4 lg:grid-cols-3">
+                    <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                        <p class="text-sm font-semibold text-slate-900">校园人像样片</p>
+                        <p class="mt-2 text-sm text-slate-500">RAW 64 张 · 12 张入选</p>
+                        <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                            <span class="rounded-full bg-slate-100 px-3 py-1">肤色统一</span>
+                            <span class="rounded-full bg-slate-100 px-3 py-1">背景降饱和</span>
+                        </div>
+                    </article>
+                    <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                        <p class="text-sm font-semibold text-slate-900">新品静物棚拍</p>
+                        <p class="mt-2 text-sm text-slate-500">JPG 28 张 · 商业风格建议已输出</p>
+                        <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                            <span class="rounded-full bg-slate-100 px-3 py-1">冷灰色调</span>
+                            <span class="rounded-full bg-slate-100 px-3 py-1">阴影提升</span>
+                        </div>
+                    </article>
+                    <article class="rounded-[26px] border border-slate-200 bg-white p-5">
+                        <p class="text-sm font-semibold text-slate-900">婚礼仪式抓拍</p>
+                        <p class="mt-2 text-sm text-slate-500">RAW 105 张 · 情绪保留方向已标注</p>
+                        <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                            <span class="rounded-full bg-slate-100 px-3 py-1">暖调</span>
+                            <span class="rounded-full bg-slate-100 px-3 py-1">高光保留</span>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.14 });
+
+        document.querySelectorAll('.reveal').forEach(function (element) {
+            observer.observe(element);
+        });
+
+        var buttons = document.querySelectorAll('.option-btn');
+        var panels = document.querySelectorAll('.guide-panel');
+        var uploadInput = document.getElementById('photo-upload');
+        var uploadText = document.getElementById('photo-upload-text');
+        var uploadFeedback = document.getElementById('photo-upload-feedback');
+        var dropZone = document.getElementById('photo-drop-zone');
+        var previewButton = document.getElementById('retouch-preview-button');
+        var shootType = document.getElementById('shoot-type');
+        var shootStyle = document.getElementById('shoot-style');
+        var usageScene = document.getElementById('usage-scene');
+        var storageNote = document.getElementById('storage-note');
+        var retouchBrief = document.getElementById('retouch-brief');
+        var portraitGuideList = document.querySelector('[data-panel="portrait"] ul');
+
+        function updateUploadText(files) {
+            if (!files || !files.length) {
+                uploadFeedback.classList.add('hidden');
+                uploadText.textContent = '还没有选择照片';
+                return;
+            }
+
+            var names = Array.from(files).slice(0, 3).map(function (file) {
+                return file.name;
+            });
+            var suffix = files.length > 3 ? ' 等 ' + files.length + ' 个文件' : '';
+            uploadText.textContent = names.join('、') + suffix;
+            uploadFeedback.classList.remove('hidden');
+        }
+
+        uploadInput.addEventListener('change', function () {
+            updateUploadText(this.files);
+        });
+
+        ['dragenter', 'dragover'].forEach(function (eventName) {
+            dropZone.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(function (eventName) {
+            dropZone.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', function (event) {
+            if (event.dataTransfer && event.dataTransfer.files) {
+                uploadInput.files = event.dataTransfer.files;
+                updateUploadText(event.dataTransfer.files);
+            }
+        });
+
+        previewButton.addEventListener('click', function () {
+            var type = shootType.value;
+            var style = shootStyle.value;
+            var scene = usageScene.value || '客户样片 / 社媒展示';
+            var note = storageNote.value || '原片、精选片、修图中分层整理';
+            var brief = retouchBrief.value || '希望肤色更通透，背景杂色降低。';
+            portraitGuideList.innerHTML =
+                '<li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>当前类型为“' + type + '”，建议先确保主体层次稳定，再做风格强化。</li>' +
+                '<li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>目标风格设为“' + style + '”，建议控制背景饱和度，避免风格跑偏。</li>' +
+                '<li class="flex gap-3"><i class="fa fa-circle pt-2 text-[10px] text-slate-500"></i>使用场景：' + scene + '；存储备注：' + note + '；补充需求：' + brief + '</li>';
+        });
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                var mode = this.getAttribute('data-mode');
+
+                buttons.forEach(function (item) {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+
+                panels.forEach(function (panel) {
+                    if (panel.getAttribute('data-panel') === mode) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

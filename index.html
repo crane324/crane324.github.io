@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LENSFLOW - 摄影辅助助手平台预览</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    boxShadow: {
+                        soft: '0 24px 60px rgba(15, 23, 42, 0.08)',
+                        card: '0 16px 40px rgba(15, 23, 42, 0.06)'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --page-bg-1: #eef3f7;
+            --page-bg-2: #e6edf3;
+            --page-bg-3: #dde6ee;
+            --surface-card: rgba(243, 248, 252, 0.9);
+            --surface-soft: rgba(234, 241, 247, 0.84);
+            --line: rgba(128, 146, 168, 0.18);
+        }
+
+        body {
+            font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(185, 205, 223, 0.24), transparent 28%),
+                radial-gradient(circle at top right, rgba(160, 182, 204, 0.2), transparent 30%),
+                linear-gradient(180deg, var(--page-bg-1) 0%, var(--page-bg-2) 55%, var(--page-bg-3) 100%);
+            color: #0f172a;
+        }
+
+        nav {
+            background: rgba(239, 245, 249, 0.82) !important;
+            border-bottom-color: rgba(148, 163, 184, 0.16) !important;
+            backdrop-filter: blur(18px);
+        }
+
+        footer {
+            background: rgba(231, 239, 246, 0.9) !important;
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        .page-glow::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 12%, rgba(181, 201, 219, 0.16), transparent 26%),
+                radial-gradient(circle at 84% 10%, rgba(158, 179, 201, 0.18), transparent 24%),
+                linear-gradient(rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.08));
+            z-index: -2;
+        }
+
+        .grid-lines::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 85%);
+            pointer-events: none;
+        }
+
+        .soft-card {
+            background: linear-gradient(180deg, rgba(245, 249, 252, 0.84) 0%, rgba(232, 240, 246, 0.94) 100%);
+            border: 1px solid var(--line);
+            box-shadow: 0 26px 64px rgba(15, 23, 42, 0.08);
+            backdrop-filter: blur(16px);
+        }
+
+        .module-card,
+        .case-card,
+        .lift-card {
+            background: linear-gradient(180deg, rgba(246, 250, 253, 0.96) 0%, rgba(234, 241, 247, 0.92) 100%) !important;
+            transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+        }
+
+        .module-card:hover,
+        .case-card:hover,
+        .lift-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 26px 54px rgba(15, 23, 42, 0.12);
+            border-color: rgba(125, 149, 181, 0.24);
+        }
+
+        .photo-tile {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #cfdbe7 0%, #eaf1f7 54%, #d5e2ec 100%);
+        }
+
+        .photo-tile::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.44), transparent 55%);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        body .bg-white {
+            background-color: rgba(245, 249, 252, 0.92) !important;
+        }
+
+        body .bg-slate-50 {
+            background-color: rgba(235, 242, 248, 0.84) !important;
+        }
+
+        body .bg-slate-100 {
+            background-color: rgba(224, 233, 242, 0.9) !important;
+        }
+
+        body .bg-slate-900 {
+            background: linear-gradient(135deg, #415364, #243241) !important;
+        }
+
+        body .bg-slate-950 {
+            background: linear-gradient(135deg, #3b4d5e, #182432) !important;
+        }
+    </style>
+</head>
+<body class="page-glow">
+    <nav class="fixed top-0 left-0 right-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-6">
+            <a href="#top" class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-card">
+                    <i class="fa fa-camera-retro"></i>
+                </span>
+                <div>
+                    <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Preview</p>
+                    <h1 class="text-lg font-semibold text-slate-900">LENSFLOW 摄影辅助助手</h1>
+                </div>
+            </a>
+            <div class="hidden items-center gap-7 text-sm text-slate-600 md:flex">
+                <a href="#pain" class="transition hover:text-slate-900">痛点</a>
+                <a href="#modules" class="transition hover:text-slate-900">模块</a>
+                <a href="#workflow" class="transition hover:text-slate-900">工作流</a>
+                <a href="#history" class="transition hover:text-slate-900">历史记录</a>
+                <a href="#cases" class="transition hover:text-slate-900">案例推荐</a>
+            </div>
+            <a href="pages/storage-retouch.html" class="rounded-full border border-slate-200 bg-white px-5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
+                进入模块预览
+            </a>
+        </div>
+    </nav>
+
+    <main id="top">
+        <section class="relative overflow-hidden pt-28">
+            <div class="grid-lines absolute inset-0"></div>
+            <div class="mx-auto grid max-w-7xl gap-12 px-4 pb-24 pt-10 md:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+                <div class="relative z-10 reveal">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-sm text-slate-600 shadow-sm">
+                        <i class="fa fa-circle text-[10px] text-slate-400"></i>
+                        为偏小白摄影师设计的轻量工作台
+                    </span>
+                    <h2 class="mt-8 max-w-3xl text-5xl font-semibold leading-[0.98] text-slate-950 md:text-7xl">
+                        <span class="block text-base font-medium uppercase tracking-[0.34em] text-slate-400 md:text-lg">Preview Concept</span>
+                        <span class="mt-4 block">一个安静高效的</span>
+                        <span class="mt-2 block text-slate-500">摄影工作台</span>
+                    </h2>
+                    <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+                        LENSFLOW 先解决摄影师最常见的四类问题：前期策划没有灵感、成片整理分散又耗时、修图缺少专业方向、复盘时找不到相似案例。第一版先用静态预览把工作流和结果形态表达清楚，后续你可以继续在这个基础上细化真实功能。
+                    </p>
+                    <div class="mt-10 flex flex-wrap gap-4">
+                        <a href="#modules" class="rounded-full bg-slate-900 px-7 py-3 text-sm font-medium text-white transition hover:bg-slate-700">
+                            查看三大模块
+                        </a>
+                        <a href="#workflow" class="rounded-full border border-slate-200 bg-white px-7 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
+                            查看平台工作流
+                        </a>
+                    </div>
+                    <dl class="mt-12 grid max-w-2xl gap-4 sm:grid-cols-3">
+                        <div class="rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+                            <dt class="text-sm text-slate-500">主页面</dt>
+                            <dd class="mt-2 text-2xl font-semibold text-slate-900">3 个</dd>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+                            <dt class="text-sm text-slate-500">支持格式</dt>
+                            <dd class="mt-2 text-2xl font-semibold text-slate-900">RAW / JPG</dd>
+                        </div>
+                        <div class="rounded-3xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+                            <dt class="text-sm text-slate-500">当前重点</dt>
+                            <dd class="mt-2 text-2xl font-semibold text-slate-900">历史记录</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="reveal">
+                    <div class="soft-card rounded-[32px] p-5 lg:p-6">
+                        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+                            <div>
+                                <p class="text-xs uppercase tracking-[0.28em] text-slate-400">Workspace</p>
+                                <h3 class="mt-2 text-xl font-semibold text-slate-900">摄影辅助工作台预览</h3>
+                            </div>
+                            <div class="flex items-center gap-2 text-slate-300">
+                                <span class="h-3 w-3 rounded-full bg-slate-200"></span>
+                                <span class="h-3 w-3 rounded-full bg-slate-200"></span>
+                                <span class="h-3 w-3 rounded-full bg-slate-200"></span>
+                            </div>
+                        </div>
+                        <div class="mt-5 grid gap-4 lg:grid-cols-[220px_1fr]">
+                            <aside class="rounded-3xl bg-slate-950 p-4 text-white shadow-card">
+                                <p class="text-xs uppercase tracking-[0.25em] text-slate-400">Modules</p>
+                                <div class="mt-4 space-y-3 text-sm">
+                                    <div class="rounded-2xl bg-white/10 p-3">
+                                        <p class="font-medium">成片存储与修图指导</p>
+                                        <p class="mt-1 text-xs text-slate-300">整理素材、筛选批次、输出调色建议</p>
+                                    </div>
+                                    <div class="rounded-2xl border border-white/10 p-3 text-slate-300">
+                                        <p class="font-medium text-white">策划案辅导</p>
+                                        <p class="mt-1 text-xs">给出镜头脚本、道具和构图方向</p>
+                                    </div>
+                                    <div class="rounded-2xl border border-white/10 p-3 text-slate-300">
+                                        <p class="font-medium text-white">案例推荐</p>
+                                        <p class="mt-1 text-xs">按题材检索相似案例与灵感</p>
+                                    </div>
+                                </div>
+                            </aside>
+                            <div class="grid gap-4">
+                                <div class="grid gap-4 md:grid-cols-[1.15fr_0.85fr]">
+                                    <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <p class="text-sm font-medium text-slate-900">当前任务</p>
+                                                <p class="mt-1 text-sm text-slate-500">人像棚拍样片 / 25 张候选片</p>
+                                            </div>
+                                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">正在分析</span>
+                                        </div>
+                                        <div class="mt-4 grid grid-cols-3 gap-3">
+                                            <div class="photo-tile aspect-[3/4]"></div>
+                                            <div class="photo-tile aspect-[3/4] bg-gradient-to-br from-slate-200 to-slate-50"></div>
+                                            <div class="photo-tile aspect-[3/4] bg-gradient-to-br from-slate-100 to-slate-50"></div>
+                                        </div>
+                                    </div>
+                                    <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                                        <p class="text-sm font-medium text-slate-900">修图建议摘要</p>
+                                        <ul class="mt-4 space-y-3 text-sm text-slate-600">
+                                            <li class="flex gap-2"><i class="fa fa-circle text-[10px] pt-1 text-slate-500"></i>压住高光，皮肤层次会更稳。</li>
+                                            <li class="flex gap-2"><i class="fa fa-circle text-[10px] pt-1 text-slate-500"></i>绿色饱和度降低 8%-12%。</li>
+                                            <li class="flex gap-2"><i class="fa fa-circle text-[10px] pt-1 text-slate-500"></i>曲线微提中间调，整体更通透。</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="grid gap-4 md:grid-cols-3">
+                                    <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                                        <p class="text-sm text-slate-500">本周整理批次</p>
+                                        <p class="mt-3 text-3xl font-semibold text-slate-900">12</p>
+                                    </div>
+                                    <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                                        <p class="text-sm text-slate-500">待复盘案例</p>
+                                        <p class="mt-3 text-3xl font-semibold text-slate-900">08</p>
+                                    </div>
+                                    <div class="rounded-3xl border border-slate-200 bg-white p-4">
+                                        <p class="text-sm text-slate-500">策划案版本</p>
+                                        <p class="mt-3 text-3xl font-semibold text-slate-900">16</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pain" class="px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-7xl">
+                <div class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Pain Points</p>
+                        <h3 class="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">这版预览先回应摄影师最真实的四类卡点</h3>
+                    </div>
+                    <p class="max-w-2xl text-base leading-7 text-slate-500">
+                        不做空泛的“AI 摄影平台”，而是把灵感、存储、修图、复盘这四段真实工作拆开，让你一眼就能判断产品方向对不对。
+                    </p>
+                </div>
+
+                <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+                    <article class="lift-card reveal rounded-[28px] border border-slate-200 bg-white p-7 shadow-card">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                            <i class="fa fa-lightbulb-o text-xl"></i>
+                        </div>
+                        <h4 class="mt-6 text-xl font-semibold text-slate-900">前期策划没灵感</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">选场景、道具、镜头语言和构图方向时容易卡住，提案也常常缺少完整的表达框架。</p>
+                    </article>
+                    <article class="lift-card reveal rounded-[28px] border border-slate-200 bg-white p-7 shadow-card">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                            <i class="fa fa-folder-open-o text-xl"></i>
+                        </div>
+                        <h4 class="mt-6 text-xl font-semibold text-slate-900">成片整理太分散</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">拍完照片很多，修图软件、原图文件夹、网盘备份各放一批，筛片和回溯都会越来越耗时。</p>
+                    </article>
+                    <article class="lift-card reveal rounded-[28px] border border-slate-200 bg-white p-7 shadow-card">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                            <i class="fa fa-sliders text-xl"></i>
+                        </div>
+                        <h4 class="mt-6 text-xl font-semibold text-slate-900">修图没有专业方向</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">不是不会调，而是不知道该从 HSL、曲线、色温、高光阴影的哪一步先下手，容易反复试错。</p>
+                    </article>
+                    <article class="lift-card reveal rounded-[28px] border border-slate-200 bg-white p-7 shadow-card">
+                        <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
+                            <i class="fa fa-search text-xl"></i>
+                        </div>
+                        <h4 class="mt-6 text-xl font-semibold text-slate-900">复盘缺少外部案例</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">拍完之后想进步，却很难快速找到相似题材、相似审美的优秀案例来做对照和吸收。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="modules" class="px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-7xl">
+                <div class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Modules</p>
+                        <h3 class="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">围绕三条核心能力，先把平台骨架搭起来</h3>
+                    </div>
+                    <p class="max-w-2xl text-base leading-7 text-slate-500">
+                        第一版不追求真实算法，而是把用户会看到的输入、建议、推荐和历史记录清晰可视化，方便你继续调整方向。
+                    </p>
+                </div>
+
+                <div class="mt-10 grid gap-6 xl:grid-cols-3">
+                    <article class="module-card reveal rounded-[32px] border border-slate-200 bg-white p-8 shadow-card">
+                        <div class="flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Module 01</span>
+                            <i class="fa fa-photo text-2xl text-slate-500"></i>
+                        </div>
+                        <h4 class="mt-8 text-2xl font-semibold text-slate-900">成片存储及修图指导</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">把 RAW / JPG 放在同一个工作台里，先筛选批次，再给出更像专业修图师的调色建议和下一步动作。</p>
+                        <ul class="mt-6 space-y-3 text-sm text-slate-500">
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>批量导入与分组管理</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>HSL、曲线、色温建议</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>历史分析记录回看</li>
+                        </ul>
+                        <a href="pages/storage-retouch.html" class="mt-8 inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
+                            查看页面预览
+                            <i class="fa fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+                    <article class="module-card reveal rounded-[32px] border border-slate-200 bg-white p-8 shadow-card">
+                        <div class="flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Module 02</span>
+                            <i class="fa fa-list-alt text-2xl text-slate-500"></i>
+                        </div>
+                        <h4 class="mt-8 text-2xl font-semibold text-slate-900">策划案辅导搭建及润色建议</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">围绕拍摄主题、客户需求、场景和预算快速拉出提案骨架，再补上镜头清单、道具与文案表达。</p>
+                        <ul class="mt-6 space-y-3 text-sm text-slate-500">
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>结构化策划输入</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>镜头与构图建议</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>润色前后对比</li>
+                        </ul>
+                        <a href="pages/planning-assistant.html" class="mt-8 inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
+                            查看页面预览
+                            <i class="fa fa-arrow-right"></i>
+                        </a>
+                    </article>
+
+                    <article class="module-card reveal rounded-[32px] border border-slate-200 bg-white p-8 shadow-card">
+                        <div class="flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Module 03</span>
+                            <i class="fa fa-compass text-2xl text-slate-500"></i>
+                        </div>
+                        <h4 class="mt-8 text-2xl font-semibold text-slate-900">互联网题材优秀案例推荐</h4>
+                        <p class="mt-4 text-sm leading-7 text-slate-600">把你拍过的题材转成检索线索，推荐相似案例、拆解亮点，并给出下一轮拍摄值得借鉴的审美方向。</p>
+                        <ul class="mt-6 space-y-3 text-sm text-slate-500">
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>题材与风格筛选</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>案例亮点解析</li>
+                            <li class="flex gap-3"><i class="fa fa-check text-slate-500"></i>相似拍摄灵感延展</li>
+                        </ul>
+                        <a href="pages/inspiration-cases.html" class="mt-8 inline-flex items-center gap-2 rounded-full border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:border-slate-300 hover:text-slate-950">
+                            查看页面预览
+                            <i class="fa fa-arrow-right"></i>
+                        </a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" class="px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-7xl overflow-hidden rounded-[36px] border border-slate-200 bg-white p-8 shadow-soft md:p-10">
+                <div class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Workflow</p>
+                        <h3 class="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">把拍摄前后零散的步骤，整理成一条完整工作流</h3>
+                    </div>
+                    <p class="max-w-2xl text-base leading-7 text-slate-500">
+                        这一版先用 4 步说明产品逻辑，让平台看起来像一个真正的摄影助手，而不是只堆几个独立工具按钮。
+                    </p>
+                </div>
+                <div class="mt-10 grid gap-5 lg:grid-cols-4">
+                    <article class="reveal rounded-[28px] bg-slate-50 p-6">
+                        <span class="text-xs uppercase tracking-[0.22em] text-slate-400">Step 01</span>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">上传素材或填写项目需求</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">支持 RAW / JPG 预览，也可以先从题材、风格、预算和交付目标开始搭建策划。</p>
+                    </article>
+                    <article class="reveal rounded-[28px] bg-slate-50 p-6">
+                        <span class="text-xs uppercase tracking-[0.22em] text-slate-400">Step 02</span>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">系统生成针对性建议</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">无论是修图参数、构图方向还是案例参考，都会被整理成清晰易懂的建议卡片。</p>
+                    </article>
+                    <article class="reveal rounded-[28px] bg-slate-50 p-6">
+                        <span class="text-xs uppercase tracking-[0.22em] text-slate-400">Step 03</span>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">保留历史记录与版本</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">每次整理、每次修图判断、每次策划输出都能回看，减少重复劳动和灵感流失。</p>
+                    </article>
+                    <article class="reveal rounded-[28px] bg-slate-50 p-6">
+                        <span class="text-xs uppercase tracking-[0.22em] text-slate-400">Step 04</span>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">借助案例继续优化下一轮拍摄</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">把本次结果和优质案例关联起来，形成复盘闭环，而不是停留在“这次拍完就结束”。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="px-4 py-20 md:px-6">
+            <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.92fr_1.08fr]">
+                <div class="reveal rounded-[32px] border border-slate-200 bg-white p-8 shadow-card">
+                    <p class="text-sm uppercase tracking-[0.26em] text-slate-400">History Layer</p>
+                    <h3 class="mt-4 text-3xl font-semibold text-slate-950">历史记录是这个平台最有价值的沉淀层</h3>
+                    <p class="mt-5 text-sm leading-7 text-slate-600">
+                        你明确提出“需要历史记录”，所以我把它放成平台的基础能力，而不是可有可无的附属功能。第一版重点表达：每一次整理、每一次建议、每一次案例浏览都能被看见和追溯。
+                    </p>
+                    <div class="mt-8 space-y-4">
+                        <div class="rounded-3xl bg-slate-50 p-5">
+                            <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Storage</p>
+                            <p class="mt-2 text-sm text-slate-700">记录最近导入的照片批次、筛片状态、已输出的修图方向。</p>
+                        </div>
+                        <div class="rounded-3xl bg-slate-50 p-5">
+                            <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Planning</p>
+                            <p class="mt-2 text-sm text-slate-700">记录策划案版本、修改节点、润色建议和执行清单。</p>
+                        </div>
+                        <div class="rounded-3xl bg-slate-50 p-5">
+                            <p class="text-xs uppercase tracking-[0.22em] text-slate-400">Inspiration</p>
+                            <p class="mt-2 text-sm text-slate-700">记录最近浏览的案例、相似题材和下一轮拍摄想试的方向。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reveal rounded-[32px] border border-slate-200 bg-white p-8 shadow-card">
+                    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-900">最近活动记录</p>
+                            <p class="mt-1 text-sm text-slate-500">模拟平台未来会沉淀下来的工作痕迹</p>
+                        </div>
+                        <span class="rounded-full bg-slate-100 px-4 py-2 text-xs font-medium text-slate-600">自动保存预览</span>
+                    </div>
+                    <div class="mt-8 space-y-5">
+                        <article class="rounded-[26px] border border-slate-200 p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900">室内人像样片整理</p>
+                                    <p class="mt-1 text-sm text-slate-500">RAW 92 张 · 已筛出 18 张候选片</p>
+                                </div>
+                                <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">修图建议已生成</span>
+                            </div>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">高光压制</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">肤色统一</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">通透胶片感</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[26px] border border-slate-200 p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900">咖啡馆商业拍摄提案</p>
+                                    <p class="mt-1 text-sm text-slate-500">预算 8K · 客户需要自然、安静、品牌感</p>
+                                </div>
+                                <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">策划第 3 版</span>
+                            </div>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">镜头脚本</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">道具清单</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">文案润色</span>
+                            </div>
+                        </article>
+                        <article class="rounded-[26px] border border-slate-200 p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-900">婚礼纪实案例浏览</p>
+                                    <p class="mt-1 text-sm text-slate-500">检索关键词：自然抓拍 / 仪式情绪 / 逆光氛围</p>
+                                </div>
+                                <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-700">相似案例 6 条</span>
+                            </div>
+                            <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-500">
+                                <span class="rounded-full bg-slate-100 px-3 py-1">纪实抓拍</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">层次逆光</span>
+                                <span class="rounded-full bg-slate-100 px-3 py-1">亲密距离</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="cases" class="px-4 py-20 md:px-6">
+            <div class="mx-auto max-w-7xl">
+                <div class="reveal flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                    <div>
+                        <p class="text-sm uppercase tracking-[0.26em] text-slate-400">Suggested Cases</p>
+                        <h3 class="mt-3 text-3xl font-semibold text-slate-950 md:text-4xl">未来可以这样展示算法推荐出来的优秀案例</h3>
+                    </div>
+                    <a href="pages/inspiration-cases.html" class="inline-flex items-center gap-2 text-sm font-medium text-slate-700 transition hover:text-slate-950">
+                        进入案例推荐模块
+                        <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                    <article class="case-card reveal rounded-[30px] border border-slate-200 bg-white p-5 shadow-card">
+                        <div class="photo-tile aspect-[4/3]"></div>
+                        <div class="mt-5 flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-600">人像</span>
+                            <span class="text-xs text-slate-400">相似度 92%</span>
+                        </div>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">春日通透人像</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">适合参考肤色处理、浅景深构图和背景降饱和的处理方式。</p>
+                    </article>
+                    <article class="case-card reveal rounded-[30px] border border-slate-200 bg-white p-5 shadow-card">
+                        <div class="photo-tile aspect-[4/3] bg-gradient-to-br from-slate-200 via-slate-50 to-slate-100"></div>
+                        <div class="mt-5 flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-600">商业</span>
+                            <span class="text-xs text-slate-400">相似度 87%</span>
+                        </div>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">静物品牌空间图</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">重点参考空间留白、品牌露出节奏以及冷暖对比的层次控制。</p>
+                    </article>
+                    <article class="case-card reveal rounded-[30px] border border-slate-200 bg-white p-5 shadow-card">
+                        <div class="photo-tile aspect-[4/3] bg-gradient-to-br from-slate-200 via-white to-slate-100"></div>
+                        <div class="mt-5 flex items-center justify-between">
+                            <span class="rounded-full border border-slate-200 bg-white/90 px-3 py-1 text-xs font-medium text-slate-600">婚礼纪实</span>
+                            <span class="text-xs text-slate-400">相似度 84%</span>
+                        </div>
+                        <h4 class="mt-4 text-xl font-semibold text-slate-900">逆光情绪仪式感</h4>
+                        <p class="mt-3 text-sm leading-7 text-slate-600">适合参考情绪镜头切换、仪式前后细节抓拍和高光边缘保留方式。</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white/90 px-4 py-10 md:px-6">
+        <div class="mx-auto flex max-w-7xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div>
+                <p class="text-lg font-semibold text-slate-900">LENSFLOW 摄影辅助助手平台</p>
+                <p class="mt-2 text-sm text-slate-500">当前为静态预览版，重点展示页面结构、内容层级与未来工作流。</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-sm text-slate-500">
+                <a href="pages/storage-retouch.html" class="transition hover:text-slate-900">成片存储及修图指导</a>
+                <a href="pages/planning-assistant.html" class="transition hover:text-slate-900">策划案辅导</a>
+                <a href="pages/inspiration-cases.html" class="transition hover:text-slate-900">案例推荐</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+            anchor.addEventListener('click', function (event) {
+                var target = document.querySelector(this.getAttribute('href'));
+                if (!target) return;
+                event.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.14 });
+
+        document.querySelectorAll('.reveal').forEach(function (element) {
+            observer.observe(element);
+        });
+    </script>
+</body>
+</html>
